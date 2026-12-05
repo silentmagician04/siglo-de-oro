@@ -16,6 +16,8 @@
   <nav class="nav-tabs" role="tablist" aria-label="Secciones">
     <button class="nav-tab" id="tab-inicio" type="button" role="tab" aria-controls="inicio" aria-selected="true" data-vista="inicio">Inicio</button>
     <button class="nav-tab" id="tab-autores" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores">Autores</button>
+    <button class="nav-tab" id="tab-poesia" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores" data-filtro="poesia">Poesía</button>
+    <button class="nav-tab" id="tab-teatro" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores" data-filtro="teatro">Teatro</button>
     <button class="nav-tab" id="tab-quijote" type="button" role="tab" aria-controls="quijote" aria-selected="false" tabindex="-1" data-vista="quijote">El Quijote</button>
     <button class="nav-tab" id="tab-multimedia" type="button" role="tab" aria-controls="multimedia" aria-selected="false" tabindex="-1" data-vista="multimedia">Multimedia</button>
     <button class="nav-tab" id="tab-novedades" type="button" role="tab" aria-controls="novedades" aria-selected="false" tabindex="-1" data-vista="novedades">Novedades</button>
@@ -42,7 +44,7 @@
   </section>
 
   <section class="vista" id="autores" role="tabpanel" aria-labelledby="tab-autores" hidden>
-    <h2>Autores y obras</h2>
+    <h2 id="titulo-autores">Autores y obras</h2>
     <p class="sub">Filtra por género o escribe un nombre o una obra.</p>
     <div class="tools">
       <input id="q" type="search" placeholder="Buscar: Quijote, Calderón, soneto..." aria-label="Buscar autor u obra">
@@ -193,26 +195,32 @@ function animarFicha(detalle, estadoForzado){
 }
 const pestañas = [...document.querySelectorAll(".nav-tab")];
 
-function mostrarVista(id, desplazar = true){
+function mostrarVista(id, desplazar = true, f = null){
+  if(id === "autores"){
+    setFiltro(f ?? filtro); filtrar();
+    $("#titulo-autores").textContent = {poesia:"Poesía",teatro:"Teatro"}[filtro] ?? "Autores y obras";
+  }
   const anterior = document.querySelector("[role=tabpanel]:not([hidden])");
+  const nueva = document.getElementById(id);
+  document.querySelectorAll("[role=tabpanel]").forEach(vista=>vista.hidden = vista !== nueva);
   pestañas.forEach(pestaña=>{
-    const activa = pestaña.dataset.vista === id;
+    const propio = pestaña.dataset.filtro;
+    const activa = pestaña.dataset.vista === id && (id !== "autores" || (propio ? propio === filtro : !["poesia","teatro"].includes(filtro)));
     pestaña.setAttribute("aria-selected",activa);
     pestaña.tabIndex = activa ? 0 : -1;
-    const vista = document.getElementById(pestaña.dataset.vista);
-    vista.hidden = !activa;
-    if(activa && vista !== anterior){
-      vista.classList.remove("vista-entrando");
-      void vista.offsetWidth;
-      vista.classList.add("vista-entrando");
-      vista.addEventListener("animationend",()=>vista.classList.remove("vista-entrando"),{once:true});
-    }
   });
+  if(nueva !== anterior){
+    nueva.classList.remove("vista-entrando");
+    void nueva.offsetWidth;
+    nueva.classList.add("vista-entrando");
+    nueva.addEventListener("animationend",()=>nueva.classList.remove("vista-entrando"),{once:true});
+  }
   if(desplazar) window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 }
+const abrirPestaña = p => mostrarVista(p.dataset.vista,true,p.dataset.vista === "autores" ? (p.dataset.filtro ?? "todos") : null);
 
 pestañas.forEach(pestaña=>{
-  pestaña.addEventListener("click",()=>mostrarVista(pestaña.dataset.vista));
+  pestaña.addEventListener("click",()=>abrirPestaña(pestaña));
   pestaña.addEventListener("keydown",e=>{
     const indice = pestañas.indexOf(pestaña);
     const destino = e.key === "ArrowRight" ? (indice+1)%pestañas.length
@@ -223,7 +231,7 @@ pestañas.forEach(pestaña=>{
     if(destino === indice) return;
     e.preventDefault();
     pestañas[destino].focus();
-    mostrarVista(pestañas[destino].dataset.vista);
+    abrirPestaña(pestañas[destino]);
   });
 });
 
@@ -281,7 +289,7 @@ function filtrar(){
   $("#resultados").textContent = `${n} ${n===1 ? "resultado" : "resultados"}`;
   $("#vacio").style.display = n ? "none" : "block";
 }
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{setFiltro(c.dataset.f);filtrar();});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>mostrarVista("autores",false,c.dataset.f));
 $("#q").addEventListener("input", filtrar);
 document.addEventListener("keydown",e=>{
   if(e.key!=="/" || e.ctrlKey || e.altKey || e.metaKey) return;
