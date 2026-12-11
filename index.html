@@ -15,6 +15,10 @@
 .lecturas-ficha > .lectura + .lectura { margin-top: .65rem; }
 .lectura summary { color: var(--verde); }
 .lectura h4 { margin: .8rem 0 .25rem; }
+.lectura-imagenes { display: grid; justify-items: start; gap: .65rem; margin: .85rem 0; }
+.lectura-imagenes a { display: block; max-width: min(100%, 38rem); }
+.lectura-imagenes img { display: block; max-width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 4px; }
+.lectura p.comentario-lectura { margin-top: 1rem; }
 .lectura blockquote { margin: .3rem 0 .9rem; padding-left: .85rem; border-left: 2px solid var(--linea); white-space: pre-line; font-style: italic; }
 </style>
 </head>
@@ -73,13 +77,13 @@
 
   <section class="vista" id="poesia" role="tabpanel" aria-labelledby="tab-poesia" hidden>
     <h2>Poesía</h2>
-    <p class="sub">Fragmentos de la guía de clase <i>Siglo de Oro: poesía y teatro</i>, con resúmenes y comentarios de lectura.</p>
+    <p class="sub">Poemas, fragmentos y lecturas de la guía de clase <i>Siglo de Oro: poesía y teatro</i>.</p>
     <div class="capitulos-lista" id="lecturas-poesia"></div>
   </section>
 
   <section class="vista" id="teatro" role="tabpanel" aria-labelledby="tab-teatro" hidden>
     <h2>Teatro</h2>
-    <p class="sub">Resúmenes y comentarios personales sobre las obras vistas en clase.</p>
+    <p class="sub">Portadas y lecturas de las obras vistas en clase.</p>
     <div class="capitulos-lista" id="lecturas-teatro"></div>
   </section>
 
@@ -205,12 +209,32 @@ const AUTORES = [
 ];
 
 const NOVEDADES = [
+ {f:"2026-12-10", t:"Incorporé las imágenes de los poemas y las portadas de las obras de teatro."},
  {f:"2026-12-10", t:"Añadí los resúmenes y comentarios personales de Poesía y Teatro y abrí la sección Narrativa con Lazarillo de Tormes."},
  {f:"2026-12-09", t:"Actualicé la portada, incorporé las lecturas de poesía y teatro en las fichas de autores y añadí un acceso directo a las reseñas de El Quijote."},
  {f:"2026-12-05", t:"Agregué mis reseñas de El Quijote, de la primera y la segunda parte."},
  {f:"2026-10-12", t:"Primera versión: línea del tiempo, fichas de los once autores y buscador."},
  {f:"2026-10-12", t:"Botón Escuchar en cada ficha y sección de multimedia."}
 ];
+
+const IMAGENES_LECTURAS = {
+  "Soneto XXIII": [["lectura-soneto-xxiii.jpeg", 573, 522]],
+  "Égloga I": [["lectura-egloga-i-1.jpeg", 736, 824], ["lectura-egloga-i-2.jpeg", 779, 849]],
+  "Vida retirada": [["lectura-vida-retirada.png", 768, 1024]],
+  "Noche serena": [["lectura-noche-serena.png", 540, 720]],
+  "Noche oscura": [["lectura-noche-oscura.png", 768, 1024]],
+  "Cántico espiritual": [["lectura-cantico-espiritual.png", 768, 1024]],
+  "Mientras por competir con tu cabello": [["lectura-mientras-por-competir.png", 696, 734]],
+  "La más bella niña": [["lectura-la-mas-bella-nina.png", 708, 670]],
+  "Amor constante más allá de la muerte": [["lectura-amor-constante.png", 768, 1024]],
+  "Miré los muros de la patria mía": [["lectura-mire-los-muros.png", 495, 619]],
+  "Hombres necios que acusáis": [["lectura-hombres-necios.png", 768, 1024]],
+  "Este que ves, engaño colorido": [["lectura-engano-colorido.png", 579, 790]],
+  "La Celestina": [["lectura-la-celestina.jpeg", 421, 584]],
+  "El burlador de Sevilla": [["lectura-el-burlador-de-sevilla.png", 229, 369]],
+  "Fuente Ovejuna": [["lectura-fuente-ovejuna.png", 229, 362]],
+  "La vida es sueño": [["lectura-la-vida-es-sueno.png", 365, 547]]
+};
 
 const PERFILES_POESIA = {
   "Garcilaso_de_la_Vega": "Poeta del Renacimiento español (c. 1501-1536), soldado y cortesano. Introdujo en España el endecasílabo italiano y el soneto, y dio a la lírica castellana una musicalidad nueva. Sus temas centrales son el amor idealizado, la naturaleza y la melancolía.",
@@ -438,14 +462,23 @@ pestañas.forEach(pestaña=>{
   });
 });
 
-const escaparHtml = texto => texto.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const escaparHtml = texto => texto.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 function fichaLectura([titulo, resumen, comentario, fragmento]){
+  const imagenes = IMAGENES_LECTURAS[titulo] ?? [];
+  const tipoImagen = fragmento ? "Texto de" : "Portada de";
+  const galeria = imagenes.map(([archivo, ancho, alto], indice)=>{
+    const pagina = imagenes.length > 1 ? `, página ${indice + 1} de ${imagenes.length}` : "";
+    const descripcion = escaparHtml(`${tipoImagen} ${titulo}${pagina}`);
+    return `<a href="${archivo}" target="_blank" rel="noopener" aria-label="Ampliar: ${descripcion}"><img src="${archivo}" width="${ancho}" height="${alto}" alt="${descripcion}" loading="lazy" decoding="async"></a>`;
+  }).join("");
+
   return `<details class="capitulo-item lectura">
     <summary>${escaparHtml(titulo)}</summary>
+    ${galeria ? `<div class="lectura-imagenes">${galeria}</div>` : ""}
     ${fragmento ? `<h4>Fragmento</h4><blockquote>${escaparHtml(fragmento)}</blockquote>` : ""}
     <h4>De qué trata</h4><p>${escaparHtml(resumen)}</p>
-    <h4>Comentario personal</h4><p>${escaparHtml(comentario)}</p>
+    <p class="comentario-lectura">${escaparHtml(comentario)}</p>
   </details>`;
 }
 
