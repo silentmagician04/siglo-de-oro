@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@1&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+.lecturas-autor { display: grid; gap: .65rem; }
+.lecturas-autor h3 { margin: .8rem 0 .15rem; }
+.lecturas-autor > p { margin: 0 0 .25rem; }
+.lecturas-ficha > .lectura + .lectura { margin-top: .65rem; }
+.lectura summary { color: var(--verde); }
+.lectura h4 { margin: .8rem 0 .25rem; }
+.lectura blockquote { margin: .3rem 0 .9rem; padding-left: .85rem; border-left: 2px solid var(--linea); white-space: pre-line; font-style: italic; }
+</style>
 </head>
 <body>
 
@@ -16,8 +25,9 @@
   <nav class="nav-tabs" role="tablist" aria-label="Secciones">
     <button class="nav-tab" id="tab-inicio" type="button" role="tab" aria-controls="inicio" aria-selected="true" data-vista="inicio">Inicio</button>
     <button class="nav-tab" id="tab-autores" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores">Autores</button>
-    <button class="nav-tab" id="tab-poesia" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores" data-filtro="poesia">Poesía</button>
-    <button class="nav-tab" id="tab-teatro" type="button" role="tab" aria-controls="autores" aria-selected="false" tabindex="-1" data-vista="autores" data-filtro="teatro">Teatro</button>
+    <button class="nav-tab" id="tab-poesia" type="button" role="tab" aria-controls="poesia" aria-selected="false" tabindex="-1" data-vista="poesia">Poesía</button>
+    <button class="nav-tab" id="tab-teatro" type="button" role="tab" aria-controls="teatro" aria-selected="false" tabindex="-1" data-vista="teatro">Teatro</button>
+    <button class="nav-tab" id="tab-narrativa" type="button" role="tab" aria-controls="narrativa" aria-selected="false" tabindex="-1" data-vista="narrativa">Narrativa</button>
     <button class="nav-tab" id="tab-quijote" type="button" role="tab" aria-controls="quijote" aria-selected="false" tabindex="-1" data-vista="quijote">El Quijote</button>
     <button class="nav-tab" id="tab-multimedia" type="button" role="tab" aria-controls="multimedia" aria-selected="false" tabindex="-1" data-vista="multimedia">Multimedia</button>
     <button class="nav-tab" id="tab-novedades" type="button" role="tab" aria-controls="novedades" aria-selected="false" tabindex="-1" data-vista="novedades">Novedades</button>
@@ -47,8 +57,8 @@
   </section>
 
   <section class="vista" id="autores" role="tabpanel" aria-labelledby="tab-autores" hidden>
-    <h2 id="titulo-autores">Autores y obras</h2>
-    <p class="sub">Filtra por género o escribe un nombre o una obra. Las fichas reúnen las lecturas de la guía de clase <i>Siglo de Oro: poesía y teatro</i>.</p>
+    <h2>Autores y obras</h2>
+    <p class="sub">Filtra por género o busca una obra. Abre la ficha de un autor para ver sus lecturas comentadas.</p>
     <div class="tools">
       <input id="q" type="search" placeholder="Buscar: Quijote, Calderón, soneto..." aria-label="Buscar autor u obra">
       <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
@@ -59,6 +69,31 @@
     </div>
     <div class="grid" id="grid"></div>
     <p class="vacio" id="vacio">No hay resultados. Prueba con otra palabra.</p>
+  </section>
+
+  <section class="vista" id="poesia" role="tabpanel" aria-labelledby="tab-poesia" hidden>
+    <h2>Poesía</h2>
+    <p class="sub">Fragmentos de la guía de clase <i>Siglo de Oro: poesía y teatro</i>, con resúmenes y comentarios de lectura.</p>
+    <div class="capitulos-lista" id="lecturas-poesia"></div>
+  </section>
+
+  <section class="vista" id="teatro" role="tabpanel" aria-labelledby="tab-teatro" hidden>
+    <h2>Teatro</h2>
+    <p class="sub">Resúmenes y comentarios personales sobre las obras vistas en clase.</p>
+    <div class="capitulos-lista" id="lecturas-teatro"></div>
+  </section>
+
+  <section class="vista" id="narrativa" role="tabpanel" aria-labelledby="tab-narrativa" hidden>
+    <h2>Narrativa</h2>
+    <div class="capitulos-lista">
+      <article class="capitulo-item lectura">
+        <h3><i>Lazarillo de Tormes</i></h3>
+        <p>Obra anónima, 1554</p>
+        <h4>De qué trata</h4>
+        <p>Lázaro cuenta su vida desde la infancia para explicar el «caso» por el que le preguntan. Pasa al servicio de distintos amos, entre ellos un ciego, un clérigo y un escudero. Aprende a sobrevivir al hambre y al maltrato con ingenio. Ya adulto, trabaja como pregonero en Toledo y defiende la estabilidad que ha conseguido, pese a los rumores sobre su matrimonio. Su relato muestra cómo la pobreza y las apariencias condicionan sus decisiones.</p>
+        <p><a class="btn" href="https://www.cervantesvirtual.com/obra-visor/la-vida-de-lazarillo-de-tormes-y-de-sus-fortunas-y-adversidades--0/html/fedb2f54-82b1-11df-acc7-002185ce6064_2.html">Leer la obra en la Biblioteca Virtual Miguel de Cervantes</a></p>
+      </article>
+    </div>
   </section>
 
   <section class="vista" id="quijote" role="tabpanel" aria-labelledby="tab-quijote" hidden>
@@ -170,48 +205,136 @@ const AUTORES = [
 ];
 
 const NOVEDADES = [
+ {f:"2026-12-10", t:"Añadí los resúmenes y comentarios personales de Poesía y Teatro y abrí la sección Narrativa con Lazarillo de Tormes."},
  {f:"2026-12-09", t:"Actualicé la portada, incorporé las lecturas de poesía y teatro en las fichas de autores y añadí un acceso directo a las reseñas de El Quijote."},
  {f:"2026-12-05", t:"Agregué mis reseñas de El Quijote, de la primera y la segunda parte."},
  {f:"2026-10-12", t:"Primera versión: línea del tiempo, fichas de los once autores y buscador."},
  {f:"2026-10-12", t:"Botón Escuchar en cada ficha y sección de multimedia."}
 ];
 
-const LECTURAS = {
-  "Fernando_de_Rojas": [
-    ["La Celestina","Calisto recurre a Celestina para acercarse a Melibea. Cuando ella se niega a compartir la recompensa con los criados, la codicia precipita la tragedia. El lamento de Pleberio por su hija cierra la obra."]
-  ],
+const PERFILES_POESIA = {
+  "Garcilaso_de_la_Vega": "Poeta del Renacimiento español (c. 1501-1536), soldado y cortesano. Introdujo en España el endecasílabo italiano y el soneto, y dio a la lírica castellana una musicalidad nueva. Sus temas centrales son el amor idealizado, la naturaleza y la melancolía.",
+  "Fray_Luis_de_León": "Poeta y teólogo agustino (1527-1591), profesor en Salamanca. Pasó cuatro años en la cárcel de la Inquisición. Su poesía busca la serenidad, el equilibrio y la armonía, con una huella clara del poeta latino Horacio.",
+  "San_Juan_de_la_Cruz": "Poeta místico y carmelita descalzo (1542-1591). Su obra, breve pero intensísima, usa el lenguaje del amor humano para expresar la unión del alma con Dios. Ocupa un lugar único dentro de la literatura en lengua española.",
+  "Luis_de_Góngora": "Poeta barroco (1561-1627), cabeza del culteranismo: lenguaje cargado de latinismos, metáforas complejas, hipérbaton y mucho color. También escribió letrillas y romances de tono popular, mucho más sencillos.",
+  "Francisco_de_Quevedo": "Poeta y satírico barroco (1580-1645), maestro del conceptismo: ingenio, juegos de palabras y mucho contenido en pocas palabras. Escribió poemas de amor, de muerte y de crítica social y política, además de sátiras feroces.",
+  "Sor_Juana_Inés_de_la_Cruz": "Monja jerónima y gran figura de las letras de la Nueva España (1648-1695). Poeta, dramaturga y pensadora, defendió el derecho de las mujeres al conocimiento. Se la considera una de las mayores voces del Barroco hispanoamericano."
+};
+
+const POESIA = {
   "Garcilaso_de_la_Vega": [
-    ["Soneto XXIII","La voz poética invita a disfrutar la juventud antes de que el tiempo la transforme. La rosa y la azucena acompañan el motivo renacentista del carpe diem."],
-    ["Égloga I (primera estancia)","Salicio y Nemoroso cuentan sus penas en un paisaje idealizado. La apertura presenta a los dos pastores, cuyos lamentos giran en torno al desamor y a la muerte de la amada."]
+    [
+      "Soneto XXIII",
+      "Es el gran poema español del carpe diem. El poeta se dirige a una mujer joven y describe su belleza en pleno esplendor: el color de rosa y azucena en el rostro, la mirada ardiente y honesta, el cabello dorado movido por el viento. Después viene el giro: hay que aprovechar ese fruto de la juventud antes de que el tiempo, enojado, cubra de nieve la cabeza. Todo lo cambia la edad veloz, y la belleza se marchita como una rosa golpeada por el viento frío. Estructuralmente, los cuartetos describen la belleza presente y los tercetos advierten de su final.",
+      "Lo que más me atrapa es que Garcilaso no suena a sermón sino a una invitación casi tierna. Mezcla admiración y urgencia: le dice a la mujer que es hermosa y, a la vez, que el reloj corre. Hoy, que vivimos tan pendientes del futuro, el poema funciona como recordatorio de vivir el presente. Su lenguaje, además, es tan suave que la amenaza de la vejez llega sin dramatismo y por eso pega más fuerte.",
+      "En tanto que de rosa y azucena\nse muestra la color en vuestro gesto,\ny que vuestro mirar ardiente, honesto,"
+    ],
+    [
+      "Égloga I",
+      "Es una obra pastoril: dos pastores, Salicio y Nemoroso, cantan por separado su dolor. Salicio llora el desdén de Galatea, que lo abandonó; Nemoroso llora la muerte de Elisa, su amada. El PDF solo recoge la primera estancia, en la que el poeta anuncia que cantará las quejas de ambos pastores y las ovejas se quedan quietas, olvidadas de pacer, para escucharlos. Todo ocurre en un paisaje idealizado y armonioso, típico del Renacimiento, donde la naturaleza acompaña los sentimientos de los personajes.",
+      "Reconozco que al principio me pareció un mundo muy lejano, con pastores que hablan como filósofos. Pero luego entiendo el truco: la ficción pastoril es un escenario para hablar de un dolor muy humano, la pérdida, sin la crudeza de la vida real. Me gusta que la naturaleza escuche; da la sensación de que el sufrimiento, al menos, no está solo.",
+      "El dulce lamentar de dos pastores,\nSalicio juntamente y Nemoroso,"
+    ]
   ],
   "Fray_Luis_de_León": [
-    ["Vida retirada","El poema elogia la tranquilidad de una vida sencilla en el campo. El huerto y el canto de las aves representan el sosiego que la voz poética busca lejos de la ambición y la fama."],
-    ["Noche serena (primeras estrofas)","Al mirar el cielo estrellado, la voz poética contrasta el olvido del mundo terrenal con el deseo de alcanzar lo eterno."]
+    [
+      "Vida retirada",
+      "Es una oda que elogia la vida sencilla y retirada en el campo (el tópico del beatus ille y del menosprecio de corte). Se la conoce también por su primer verso, una exclamación de alivio ante esa vida lejos del ruido del mundo. El poeta rechaza la ambición, la fama, el lujo y el poder, y contrasta su huerto, su fuente y su mesa humilde con los peligros de quienes se arriesgan en el mar de la riqueza, simbolizado por el navío en la tormenta. Al final se imagina tendido a la sombra, cantando, en paz consigo mismo y libre de odios y esperanzas.",
+      "Es de los poemas más actuales del Siglo de Oro. Si lo leyera alguien que sufre de estrés, agotamiento laboral o comparación constante en redes, creo que se sentiría identificado de inmediato. Me hace pensar que el camino apartado que propone el poeta no es huir de la vida sino elegir qué tipo de vida vale la pena. Eso sí, admito que su paz es un privilegio: no todos pueden darse el lujo de retirarse a un huerto.",
+      "¡Qué descansada vida\nla del que huye el mundanal ruido,\ny sigue la escondida"
+    ],
+    [
+      "Noche serena",
+      "El poeta contempla el cielo adornado de innumerables luces y mira luego hacia la tierra, envuelta en la noche, en sueño y en olvido. Ese contraste despierta en su pecho amor, pena y un ansia ardiente de lo eterno, y lo hace llorar. El PDF solo recoge las primeras estrofas; en el resto del poema el poeta concluye que los bienes del mundo, vistos desde la altura de los astros, pierden todo valor.",
+      "Me gusta que el punto de partida sea algo tan simple como mirar el cielo de noche. A todos nos ha pasado: te quedas viendo las estrellas y de repente tus preocupaciones parecen diminutas. El poema convierte esa sensación cotidiana en una experiencia casi religiosa. Nos enseña a apreciar hasta lo mas diminuto de la vida.",
+      "Cuando contemplo el cielo\nde innumerables luces adornado,\ny miro hacia el suelo"
+    ]
   ],
   "San_Juan_de_la_Cruz": [
-    ["Noche oscura","El alma sale de noche y se guía por una luz interior hasta encontrarse con el Amado. El encuentro amoroso expresa la unión mística con Dios."],
-    ["Cántico espiritual (primera estrofa)","La voz poética busca al Amado, que ha desaparecido como un ciervo. Su ausencia abre el poema con una sensación de herida y anhelo."]
+    [
+      "Noche oscura",
+      "El alma, encendida de amor, sale en secreto de su casa sosegada (el cuerpo y los sentidos dormidos) en plena noche, sin luz ni guía salvo la que arde en su corazón. Esa noche la lleva hasta el Amado, que es Dios, y allí ocurre el encuentro: el Amado queda dormido en su pecho, ella le da aire con cedros, y todo se detiene. El poema termina en un olvido de sí misma entre las azucenas. Todo el poema simboliza el camino místico: despojarse de lo mundano para unirse a lo divino.",
+      "Lo que más me impresiona es lo sensual que suena para ser un poema religioso. Si no supieras el contexto, pensarías que es una escena entre amantes. Y esa ambigüedad es justamente su fuerza: la experiencia espiritual solo se puede explicar con la imagen del amor. También me parece genial que la noche, que normalmente da miedo, aquí sea algo amable y hasta más luminosa que el amanecer.",
+      "En una noche oscura,\ncon ansias, en amores inflamada,\n¡oh dichosa ventura!,"
+    ],
+    [
+      "Cántico espiritual",
+      "En la primera estrofa, una esposa pregunta adónde se escondió el Amado, que huyó como un ciervo y la dejó herida y gimiendo. Ella salió a buscarlo clamando, pero cuando llegó él ya se había ido. Representa el alma que busca a Dios en medio de su ausencia, con la herida del amor como motor de la búsqueda.",
+      "Es muy emotivo por la sensación de abandono: el último verso de la estrofa tiene el sabor de quien llega tarde a algo importante. Me conmueve que la ausencia sea también una forma de amor, porque solo se busca con tanta desesperación lo que de verdad se desea.",
+      "¿Adónde te escondiste,\nAmado, y me dejaste con gemido?\nComo el ciervo huiste,"
+    ]
   ],
   "Luis_de_Góngora": [
-    ["Mientras por competir con tu cabello","El oro, el lirio, el clavel y el cristal sirven para retratar la belleza juvenil. La invitación a gozarla desemboca en una imagen de su desaparición."],
-    ["La más bella niña (primera estrofa)","En esta letrilla, una joven lamenta ante su madre la partida de su amado a la guerra y pide llorar a orillas del mar."]
-  ],
-  "Lope_de_Vega": [
-    ["Fuente Ovejuna","Los abusos del comendador Fernán Gómez llevan al pueblo a rebelarse. Laurencia impulsa la sublevación y los vecinos asumen la responsabilidad en conjunto ante el juez."]
-  ],
-  "Tirso_de_Molina": [
-    ["El burlador de Sevilla","Don Juan Tenorio engaña a varias mujeres y mata al comendador. Al invitar a cenar a su estatua, se enfrenta a las consecuencias de sus actos. La obra se atribuye tradicionalmente a Tirso de Molina."]
+    [
+      "Mientras por competir con tu cabello",
+      "Es un soneto sobre la belleza efímera. Los cuartetos comparan el cabello con el oro, la frente con el lirio, los labios con el clavel y el cuello con el cristal, siempre diciendo que la mujer los supera. Los tercetos dan el golpe: hay que gozar de todo eso antes de que belleza y mujer se deshagan juntas en una serie de imágenes que van cayendo hasta la nada. Es el carpe diem barroco, pero con un tono más amargo que el de Garcilaso.",
+      "Es casi un contrapunto del soneto de Garcilaso: mismo tema, pero mucho más oscuro. Me llama la atención la fuerza del último verso, con esa enumeración que va cayendo hasta el vacío. Se siente como bajar escaleras. Góngora usa la belleza más brillante para hacer que la caída final duela más.",
+      "Mientras por competir con tu cabello,\noro bruñido al sol relumbra en vano;\nmientras con menosprecio en medio el llano"
+    ],
+    [
+      "La más bella niña",
+      "Es una letrilla de tono popular. La joven más bella del lugar, viuda y sola cuando ayer estaba por casarse, ve cómo los suyos parten a la guerra y le pide a su madre que la deje llorar a orillas del mar. Ese ruego, repetido como estribillo, deja una sensación de tristeza contenida y de soledad frente a un mar que simboliza la lejanía y el destino.",
+      "Sorprende que sea del mismo Góngora que escribió versos tan complicados. Aquí todo es directo y por eso emociona: no hace falta decorar el dolor. Me parece una de las imágenes más bonitas del libro, esa joven mirando al mar mientras pide, simplemente, que la dejen llorar.",
+      "La más bella niña\nde nuestro lugar,\nhoy viuda y sola"
+    ]
   ],
   "Francisco_de_Quevedo": [
-    ["Amor constante más allá de la muerte","La voz poética imagina que su amor perdura cuando el cuerpo se convierte en ceniza. La imagen final del polvo enamorado reúne el sentimiento y la muerte."],
-    ["Miré los muros de la patria mía","Los muros, el campo, la casa y la espada muestran el desgaste del tiempo. Las imágenes enlazan la decadencia colectiva con la cercanía de la propia muerte."]
-  ],
-  "Pedro_Calderón_de_la_Barca": [
-    ["La vida es sueño","Basilio encierra a Segismundo por temor a una profecía. Tras experimentar el poder y regresar a su prisión, Segismundo acaba eligiendo actuar con justicia. La obra plantea el conflicto entre destino y libertad."]
+    [
+      "Amor constante más allá de la muerte",
+      "Considerado uno de los mejores sonetos de amor en español. El poeta imagina su propia muerte: la sombra le cerrará los ojos y su alma quedará libre, pero su amor seguirá. Su llama, en cambio, sabrá cruzar el agua fría de la orilla de la muerte y no respetará esa ley severa. El cuerpo será ceniza y polvo, pero conservará el sentido y seguirá enamorado. Es una afirmación de que el amor vence a la muerte.",
+      "Para mí es el poema más potente del repaso. Quevedo, que casi siempre es cínico, aquí se muestra casi vulnerable. Me encanta la paradoja final: polvo, o sea nada, pero enamorado. Convierte lo más frágil en lo más duradero. Cuando lo leo siento que dice lo que mucha gente piensa del amor verdadero, pero que casi nadie sabe expresar tan bien.",
+      "Cerrar podrá mis ojos la postrera\nsombra que me llevare el blanco día,\ny podrá desatar esta alma mía"
+    ],
+    [
+      "Miré los muros de la patria mía",
+      "El poeta recorre los muros de su patria, el campo y su propia casa, y en todos lados ve ruina, cansancio y vejez. Su bastón está más encorvado, su espada vencida por la edad, y nada de lo que ve le habla de otra cosa que de la muerte. Se suele leer en dos planos: la decadencia personal del poeta que envejece y la decadencia de la España de su tiempo.",
+      "Es un poema pesimista, pero me parece muy honesto. Cuando lo leo pienso en la sensación de volver a un lugar querido y verlo cambiado, como si el tiempo se hubiera comido todo. Quevedo no intenta consolar al lector, y esa dureza le da una verdad que muchas veces falta en poemas más optimistas.",
+      "Miré los muros de la patria mía,\nsi un tiempo fuertes, ya desmoronados,\nde la carrera de la edad cansados,"
+    ]
   ],
   "Sor_Juana_Inés_de_la_Cruz": [
-    ["Hombres necios que acusáis","Sor Juana denuncia la doble moral de quienes censuran a las mujeres por conductas que ellos mismos provocan. Las preguntas de las redondillas ponen en evidencia esa contradicción."],
-    ["Este que ves, engaño colorido","A partir de un retrato, el soneto explora la vanidad de conservar la belleza por medio del arte y el efecto inevitable del tiempo."]
+    [
+      "Hombres necios que acusáis",
+      "Es una redondilla satírica y feminista avant la lettre. Sor Juana acusa a los hombres de incoherencia: critican a las mujeres por los mismos comportamientos que ellos provocan. Si una se resiste, la llaman cruel; si cede, la llaman fácil. Los acusa de querer una mujer como la cortesana Tais mientras la pretenden y como la casta Lucrecia una vez que la poseen, y concluye con un reto demoledor: que dejen de solicitar y entonces podrán acusar con más razón.",
+      "Es mi favorita de todas. Me impacta que una monja del siglo XVII, en un entorno en el que las mujeres tenían muy poca voz, escriba con tanta ironía y tanta claridad lógica. El poema construye su argumento casi como un juicio. Lo triste es que muchas de esas contradicciones siguen apareciendo hoy en conversaciones cotidianas, y eso demuestra lo adelantada que estaba.",
+      "Hombres necios que acusáis\na la mujer sin razón,\nsin ver que sois la ocasión"
+    ],
+    [
+      "Este que ves, engaño colorido",
+      "Es un soneto que Sor Juana dedica a su propio retrato. Dice que la pintura es un engaño del sentido, un intento vano de burlar la vejez y el olvido, y que en el fondo no es más que un artificio frágil, un resguardo inútil ante el destino. El final repite la idea barroca del desengaño: todo termina en cadáver, polvo, sombra y nada.",
+      "Me parece interesante que una mujer célebre por su inteligencia y fama hable de su propio retrato con tanto desapego. Es una lección de humildad, pero también una forma de ironía: se mira a sí misma y se desmonta. Lo leo como un recordatorio de que ni el talento ni la belleza detienen el paso del tiempo, pero sí dejan huella.",
+      "Este, que ves, engaño colorido,\nque, del arte ostentando los primores,\ncon falsos silogismos de colores"
+    ]
+  ]
+};
+const TEATRO = {
+  "Fernando_de_Rojas": [
+    [
+      "La Celestina",
+      "Tragicomedia sobre el amor y la codicia. Calisto, joven noble, se enamora de Melibea y, tras ser rechazado, contrata a la alcahueta Celestina. Ella usa su astucia y su fama de hechicera para ganarse a Melibea, pero la ambición por la recompensa, una cadena de oro, enfrenta a Celestina con sus cómplices Sempronio y Pármeno, que la matan. Los criados son ejecutados, Calisto muere al caer de una escala tras visitar a Melibea, y ella se suicida. La obra cierra con el lamento de su padre Pleberio.",
+      "Para mí, el verdadero centro de la obra no son los enamorados sino Celestina: es lista, pragmática y conoce a la gente. Me fascina que una obra de hace más de cinco siglos muestre tan bien cómo el dinero y el deseo corrompen a todos. También me parece curioso que el amor aquí no sea noble, sino casi una obsesión que arrastra a la tragedia."
+    ]
+  ],
+  "Tirso_de_Molina": [
+    [
+      "El burlador de Sevilla",
+      "Presenta por primera vez a Don Juan Tenorio, que engaña a mujeres de todas las clases sociales (Isabela, Tisbea, Doña Ana, Aminta) sin sentir remordimiento. Mata al Comendador de Ulloa, padre de Doña Ana, y se burla de su estatua funeraria invitándola a cenar. La estatua acude, lo toma de la mano y lo arrastra al infierno porque no se arrepintió ni se confesó. La obra deja un mensaje moral claro: la justicia divina alcanza a quien abusa.",
+      "Don Juan es un personaje detestable y a la vez magnético, y esa tensión es lo que mantiene viva la obra. Me incomoda el trato que da a las mujeres, pero entiendo que Tirso quiere mostrarlo como un ejemplo de lo que no se debe hacer. Siempre me pregunto si el público de entonces se asustaba con el final o si en secreto disfrutaba de su descaro."
+    ]
+  ],
+  "Lope_de_Vega": [
+    [
+      "Fuente Ovejuna",
+      "El comendador Fernán Gómez abusa de su poder: maltrata a los vecinos y agrede a las mujeres. Cuando interrumpe la boda de Laurencia y Frondoso, apresa a él y se lleva a ella, el pueblo entero se rebela y lo mata. Los Reyes Católicos envían a un juez, pero ante la tortura todos responden igual, que Fuente Ovejuna lo hizo, y los reyes terminan perdonándolos.",
+      "Es mi obra favorita del teatro porque su protagonista es colectiva. Me emociona la escena de Laurencia reprochando su cobardía a los hombres del pueblo, porque muestra que el cambio empieza cuando alguien se atreve a decir basta. La respuesta repetida bajo tortura es una de las imágenes más poderosas de unidad que conozco en la literatura."
+    ]
+  ],
+  "Pedro_Calderón_de_la_Barca": [
+    [
+      "La vida es sueño",
+      "El rey Basilio encierra a su hijo Segismundo en una torre porque los astros predicen que será un tirano. Años después lo lleva al palacio para probar la profecía, y Segismundo actúa con violencia, así que lo devuelven a la torre y le hacen creer que todo fue un sueño. Esa duda sobre qué es real y qué no lo hace reflexionar. Cuando el pueblo lo libera, decide perdonar a su padre y actuar con justicia, venciendo así su destino.",
+      "Es la obra más filosófica de la lista y la que más me ha hecho pensar. La pregunta de si la vida es un sueño suena a tema de película moderna, pero Calderón la usa para hablar de libre albedrío. Me gusta la conclusión: aunque no sepamos qué es real, podemos elegir obrar bien. Es un mensaje esperanzador dentro de un siglo muy pesimista."
+    ]
   ]
 };
 
@@ -259,6 +382,7 @@ function animarFicha(detalle, estadoForzado){
     cuerpo.style.opacity = "";
     cuerpo.style.transform = "";
     cuerpo.style.overflow = "";
+    animacion.cancel();
     fichaAnimaciones.delete(detalle);
   };
 }
@@ -266,20 +390,18 @@ const pestañas = [...document.querySelectorAll(".nav-tab")];
 
 function mostrarVista(id, desplazar = true, f = null, guardarEnlace = true){
   if(id === "autores"){
-    setFiltro(f ?? filtro); filtrar();
-    $("#titulo-autores").textContent = {poesia:"Poesía",teatro:"Teatro"}[filtro] ?? "Autores y obras";
+    setFiltro(f ?? filtro);
+    filtrar();
   }
   const anterior = document.querySelector("[role=tabpanel]:not([hidden])");
   const nueva = document.getElementById(id);
   document.querySelectorAll("[role=tabpanel]").forEach(vista=>vista.hidden = vista !== nueva);
   pestañas.forEach(pestaña=>{
-    const propio = pestaña.dataset.filtro;
-    const activa = pestaña.dataset.vista === id && (id !== "autores" || (propio ? propio === filtro : !["poesia","teatro"].includes(filtro)));
+    const activa = pestaña.dataset.vista === id;
     pestaña.setAttribute("aria-selected",activa);
     pestaña.tabIndex = activa ? 0 : -1;
   });
-  const activa = pestañas.find(pestaña=>pestaña.getAttribute("aria-selected") === "true");
-  const enlace = "#" + activa.id.slice("tab-".length);
+  const enlace = "#" + id;
   if(guardarEnlace && location.hash !== enlace) history.pushState(null,"",enlace);
   if(nueva !== anterior){
     nueva.classList.remove("vista-entrando");
@@ -290,7 +412,7 @@ function mostrarVista(id, desplazar = true, f = null, guardarEnlace = true){
   if(desplazar) window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 }
 function abrirPestaña(pestaña, guardarEnlace = true){
-  mostrarVista(pestaña.dataset.vista,true,pestaña.dataset.filtro ?? "todos",guardarEnlace);
+  mostrarVista(pestaña.dataset.vista,true,"todos",guardarEnlace);
 }
 
 function abrirDesdeEnlace(){
@@ -316,21 +438,41 @@ pestañas.forEach(pestaña=>{
   });
 });
 
+const escaparHtml = texto => texto.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+function fichaLectura([titulo, resumen, comentario, fragmento]){
+  return `<details class="capitulo-item lectura">
+    <summary>${escaparHtml(titulo)}</summary>
+    ${fragmento ? `<h4>Fragmento</h4><blockquote>${escaparHtml(fragmento)}</blockquote>` : ""}
+    <h4>De qué trata</h4><p>${escaparHtml(resumen)}</p>
+    <h4>Comentario personal</h4><p>${escaparHtml(comentario)}</p>
+  </details>`;
+}
+
+function mostrarLecturas(destino, obrasPorAutor, perfiles = {}){
+  destino.innerHTML = Object.entries(obrasPorAutor).map(([clave, obras])=>{
+    const autor = AUTORES.find(a=>a.w === clave);
+    const perfil = perfiles[clave] ? `<p>${escaparHtml(perfiles[clave])}</p>` : "";
+    return `<section class="lecturas-autor"><h3>${escaparHtml(autor.n)}</h3>${perfil}${obras.map(fichaLectura).join("")}</section>`;
+  }).join("");
+}
+mostrarLecturas($("#lecturas-poesia"), POESIA, PERFILES_POESIA);
+mostrarLecturas($("#lecturas-teatro"), TEATRO);
+
 AUTORES.forEach((a,i)=>{
   const d = document.createElement("details");
   d.className = "autor"; d.id = "a"+i; d.dataset.g = a.g;
-  const lecturas = LECTURAS[a.w] ?? [];
+  const lecturas = [...(POESIA[a.w] ?? []), ...(TEATRO[a.w] ?? [])];
   d.dataset.t = quitaTildes([a.n, ...a.o, a.b, ...lecturas.map(([titulo])=>titulo)].join(" "));
   const material = lecturas.length
-    ? `<h3>Lecturas de clase</h3><ul>${lecturas.map(([titulo,comentario])=>`<li><i>${titulo}</i>. ${comentario}</li>`).join("")}</ul>`
-    : a.w === "Miguel_de_Cervantes" ? '<p><a class="btn" href="#quijote">Leer las reseñas de El Quijote</a></p>' : "";
+    ? `<div class="lecturas-ficha"><h3>Lecturas comentadas</h3>${lecturas.map(fichaLectura).join("")}</div>`
+    : '<p><a class="btn" href="#quijote">Leer las reseñas de El Quijote</a></p>';
   d.innerHTML = `<summary><strong>${a.n}</strong><span>${a.d}</span></summary>
   <div class="cuerpo"><figure class="autor-retrato"><img src="${imagenAutor(a.i)}" alt="Retrato de ${a.n}" loading="lazy" onerror="this.closest('figure').hidden = true"><figcaption>${a.c}</figcaption></figure><p>${a.b}</p>
    <h3>Obras</h3><ul>${a.o.map(x=>`<li>${x}</li>`).join("")}</ul>
    ${material}
    <p class="frag">${a.f}</p><p class="fuente">${a.fa}</p>
-   <button class="btn" type="button">Escuchar</button>
-   <a class="btn" target="_blank" rel="noopener" href="https://es.wikipedia.org/wiki/${a.w}">Leer más</a></div>`;
+   <button class="btn" type="button">Escuchar</button></div>`;
   d.querySelector("summary").addEventListener("click",e=>{
     e.preventDefault();
     animarFicha(d);
@@ -380,7 +522,9 @@ $("#q").addEventListener("input", filtrar);
 document.addEventListener("keydown",e=>{
   if(e.key!=="/" || e.ctrlKey || e.altKey || e.metaKey) return;
   if(e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable='true'], [role='textbox']")) return;
-  e.preventDefault(); $("#q").focus();
+  e.preventDefault();
+  if($("#autores").hidden) mostrarVista("autores",true,"todos");
+  $("#q").focus();
 });
 filtrar();
 if(location.hash) abrirDesdeEnlace();
